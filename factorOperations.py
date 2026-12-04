@@ -102,7 +102,23 @@ def joinFactors(factors):
 
 
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    factors = list(factors)
+    unconditioned = set()
+    conditioned = set()
+    for factor in factors:
+        unconditioned |= factor.unconditionedVariables()
+        conditioned |= factor.conditionedVariables()
+    conditioned -= unconditioned
+    
+    newFactor = Factor(unconditioned, conditioned, factors[0].variableDomainsDict())
+    
+    for assignment in newFactor.getAllPossibleAssignmentDicts():
+        probability = 1.0
+        for factor in factors:
+            probability *= factor.getProbability(assignment)
+        newFactor.setProbability(assignment, probability)
+        
+    return newFactor
     "*** END YOUR CODE HERE ***"
 
 
