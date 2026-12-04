@@ -113,7 +113,7 @@ def constructBayesNet(gameState):
     variableDomainsDict[Y_POS_VAR] = Y_POS_VALS
     for houseVar in HOUSE_VARS:
         variableDomainsDict[houseVar] = HOUSE_VALS
-    for obsVal in obsVars:
+    for obsVar in obsVars:
         variableDomainsDict[obsVar] = OBS_VALS
  
     "*** END YOUR CODE HERE ***"
@@ -147,7 +147,10 @@ def fillYCPT(bayesNet, gameState):
 
     yFactor = bn.Factor([Y_POS_VAR], [], bayesNet.variableDomainsDict())
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    yFactor.setProbability({Y_POS_VAR: BOTH_TOP_VAL}, PROB_BOTH_TOP)
+    yFactor.setProbability({Y_POS_VAR: BOTH_BOTTOM_VAL}, PROB_BOTH_BOTTOM)
+    yFactor.setProbability({Y_POS_VAR: LEFT_TOP_VAL}, PROB_ONLY_LEFT_TOP)
+    yFactor.setProbability({Y_POS_VAR: LEFT_BOTTOM_VAL}, PROB_ONLY_LEFT_BOTTOM)
     "*** END YOUR CODE HERE ***"
     bayesNet.setCPT(Y_POS_VAR, yFactor)
 
