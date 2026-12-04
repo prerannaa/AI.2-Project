@@ -97,7 +97,25 @@ def constructBayesNet(gameState):
     variableDomainsDict = {}
 
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    for housePos in gameState.getPossibleHouses():
+        for obsPos in gameState.getHouseWalls(housePos):
+            obsVars.append(OBS_VAR_TEMPLATE % obsPos)
+            
+    for houseVar in HOUSE_VARS:
+        edges.append((X_POS_VAR, houseVar))
+        edges.append((Y_POS_VAR, houseVar))
+        
+    for obsVar in obsVars:
+        for houseVar in HOUSE_VARS:
+            edges.append((houseVar, obsVar))
+            
+    variableDomainsDict[X_POS_VAR] = X_POS_VALS
+    variableDomainsDict[Y_POS_VAR] = Y_POS_VALS
+    for houseVar in HOUSE_VARS:
+        variableDomainsDict[houseVar] = HOUSE_VALS
+    for obsVal in obsVars:
+        variableDomainsDict[obsVar] = OBS_VALS
+ 
     "*** END YOUR CODE HERE ***"
 
     variables = [X_POS_VAR, Y_POS_VAR] + HOUSE_VARS + obsVars
