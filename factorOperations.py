@@ -238,6 +238,26 @@ def normalize(factor):
                             str(factor))
 
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    total = 0.0
+    for assignment in factor.getAllPossibleAssignmentDicts():
+        total += factor.getProbability(assignment)
+        
+    if total == 0:
+        return None
+    
+    unconditioned = set()
+    conditioned = factor.conditionedVariables()
+    for variable in factor.unconditionedVariables():
+        if len(variableDomainsDict[variable]) == 1:
+            conditioned.add(variable)
+        else:
+            unconditioned.add(variable)
+            
+    newFactor = Factor(unconditioned, conditioned, variableDomainsDict)
+    
+    for assignment in newFactor.getAllPossibleAssignmentDicts():
+        newFactor.setProbability(assignment, factor.getProbability(assignment)/total)
+        
+    return newFactor
     "*** END YOUR CODE HERE ***"
 
