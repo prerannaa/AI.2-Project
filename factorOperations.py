@@ -168,7 +168,21 @@ def eliminateWithCallTracking(callTrackingList=None):
                     "unconditionedVariables: " + str(factor.unconditionedVariables()))
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        unconditioned = factor.unconditionedVariables()
+        unconditioned.remove(eliminationVariable)
+        domains = factor.variableDomainsDict()
+        
+        newFactor = Factor(unconditioned, factor.conditionedVariables(), domains)
+        
+        for assignment in newFactor.getAllPossibleAssignmentDicts():
+            total = 0.0
+            for value in domains[eliminationVariable]:
+                oldAssignment = dict(assignment)
+                oldAssignment[eliminationVariable] =value
+                total += factor.getProbability(oldAssignment)
+            newFactor.setProbability(assignment, total)
+            
+        return newFactor
         "*** END YOUR CODE HERE ***"
 
     return eliminate
