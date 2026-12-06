@@ -282,7 +282,18 @@ def getMostLikelyFoodHousePosition(evidence, bayesNet, eliminationOrder):
     (This should be a very short method.)
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    # Marginal P(FoodHouse | evidence) = P(FoodHouse, evidence) / P(evidence)
+    # We can ignore P(evidence) since we only care about the most likely position
+
+    foodMarginal = inference.inferenceByVariableElimination(
+        bayesNet, [FOOD_HOUSE_VAR], evidence, eliminationOrder)
+
+    # Now we need to pick the row which ha sthe highest probability.
+    bestAssignment = max(foodMarginal.getAllPossibleAssignmentDicts(), 
+                         key=foodMarginal.getProbability)
+
+    # Return only the food house entry, but without the evidence variables.
+    return{FOOD_HOUSE_VAR: bestAssignment[FOOD_HOUSE_VAR]}
     "*** END YOUR CODE HERE ***"
 
 
@@ -385,7 +396,23 @@ class VPIAgent(BayesAgent):
         rightExpectedValue = 0
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # Joint P (foodhouse, ghosthouse | evidence) = P(foodhouse, ghosthouse, evidence) / P(evidence)
+        joint = inference.inferenceByVariableElimination(
+            self.bayesNet, [FOOD_HOUSE_VAR, GHOST_HOUSE_VAR], evidence, eliminationOrder)
+
+        # Now we use the getProbability which needs the evidence values as well as the query values.
+        foodLeft = dict(evidence)
+        foodLeft.update({FOOD_HOUSE_VAR: TOP_LEFT_VAL, 
+                         GHOST_HOUSE_VAR: TOP_RIGHT_VAL})
+        foodRight = dict(evidence)
+        foodRight.update({FOOD_HOUSE_VAR: TOP_RIGHT_VAL, 
+                          GHOST_HOUSE_VAR: TOP_LEFT_VAL})
+
+        pFoodLeft = joint.getProbability(foodLeft)
+        pFoodRight = joint.getProbability(foodRight)
+
+        leftExpectedValue = (pFoodLeft * WON_GAME_REWARD + pFoodRight * GHOST_COLLISION_REWARD)
+        rightExpectedValue = (pFoodRight * WON_GAME_REWARD + pFoodLeft * GHOST_COLLISION_REWARD)
         "*** END YOUR CODE HERE ***"
 
         return leftExpectedValue, rightExpectedValue
@@ -452,7 +479,12 @@ class VPIAgent(BayesAgent):
         expectedValue = 0
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # E[explore] gives us he sum over outcomes of p (outcomes) multiplied by best enter value.
+        for prob, outcomeEvidence in self.getExplorationProbsAndOutcomes(evidence):
+            leftValue, rightValue = self.computeEnterValues(
+                outcomeEvidence, enterEliminationOrder)
+            bestEnterValue = max(leftValue, rightValue)
+            expectedValue += prob * bestEnterValue
         "*** END YOUR CODE HERE ***"
 
         return expectedValue

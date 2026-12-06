@@ -130,7 +130,22 @@ def inferenceByVariableEliminationWithCallTracking(callTrackingList=None):
             eliminationOrder = sorted(list(eliminationVariables))
 
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        # Let us start with all the CPTs which are reduced by the evidence.
+        currentFactorsList = bayesNet.getAllCPTsWithEvidence(evidenceDict)
+
+        # No we need to Interleave join and eliminate, one variable at at time.
+        for Variable in eliminationOrder:
+
+            # Join all factors that contain the variable.
+
+            currentFactorsList, joinedFactor = joinFactorsByVariable(currentFactorsList, Variable)
+            # If the joined factor has more than one unconditioned variable, we eliminate the variable.
+
+            if len(joinedFactor.unconditionedVariables()) > 1:
+                currentFactorsList.append(eliminate(joinedFactor, Variable))
+
+        # Join the remianing factors and normalize the result to get the final factor.
+        return normalize(joinFactors(currentFactorsList))
         "*** END YOUR CODE HERE ***"
 
 
